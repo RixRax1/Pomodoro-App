@@ -1,6 +1,7 @@
 from tkinter import *
 from tkinter import messagebox
 import math
+import sys
 from pathlib import Path
 
 # ---------------------------- CONSTANTS ------------------------------- #
@@ -16,9 +17,27 @@ LONG_BREAK_MIN = 20
 reps = 0
 timer = None
 
-# Finn filer riktig både i .py og pakket .exe
-BASE_DIR = Path(__file__).resolve().parent
+# Finn filer riktig både i .py og pakket app
+BASE_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 TOMATO_PATH = BASE_DIR / "tomato.png"
+
+
+def make_button(text, command, bg, active_bg):
+    button = Label(
+        text=text,
+        bg=bg,
+        fg="white",
+        font=(FONT_NAME, 12, "bold"),
+        padx=25,
+        pady=10,
+        width=8,
+        cursor="hand2"
+    )
+    button.normal_bg = bg
+    button.bind("<Button-1>", lambda event: command())
+    button.bind("<Enter>", lambda event: button.config(bg=active_bg))
+    button.bind("<Leave>", lambda event: button.config(bg=button.normal_bg))
+    return button
 
 # ---------------------------- TIMER RESET ------------------------------- #
 def reset_timer():
@@ -31,10 +50,17 @@ def reset_timer():
     title_label.config(text="Timer", fg=GREEN)
     canvas.itemconfig(timer_text, text="00:00")
     check_marks.config(text="")
+    start_button.normal_bg = "#4CAF50"
+    start_button.config(text="Start", bg="#4CAF50")
 
 # ---------------------------- TIMER MECHANISM ------------------------------- #
 def start_timer():
     global reps
+    if timer is not None:
+        return
+
+    start_button.normal_bg = "#3e8e41"
+    start_button.config(text="Running...", bg="#3e8e41")
     reps += 1
 
     work_sec = WORK_MIN * 60
@@ -67,6 +93,7 @@ def count_down(count):
         timer = window.after(1000, count_down, count - 1)
     else:
         next_rep = reps + 1
+        timer = None
 
         if next_rep % 8 == 0:
             messagebox.showinfo("Pomodoro", "Time for a long break! 🧘")
@@ -116,35 +143,19 @@ timer_text = canvas.create_text(
     font=(FONT_NAME, 25, "bold")
 )
 
-start_button = Button(
+start_button = make_button(
     text="Start",
     command=start_timer,
     bg="#4CAF50",
-    fg="white",
-    activebackground="#45a049",
-    activeforeground="white",
-    font=(FONT_NAME, 12, "bold"),
-    padx=25,
-    pady=10,
-    bd=0,
-    highlightthickness=0,
-    cursor="hand2"
+    active_bg="#45a049"
 )
 start_button.grid(column=0, row=2, padx=10, pady=20)
 
-reset_button = Button(
+reset_button = make_button(
     text="Reset",
     command=reset_timer,
     bg="#f44336",
-    fg="white",
-    activebackground="#da190b",
-    activeforeground="white",
-    font=(FONT_NAME, 12, "bold"),
-    padx=25,
-    pady=10,
-    bd=0,
-    highlightthickness=0,
-    cursor="hand2"
+    active_bg="#da190b"
 )
 reset_button.grid(column=2, row=2, padx=10, pady=20)
 
